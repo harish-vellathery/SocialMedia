@@ -1,4 +1,4 @@
-# SocialMedia – Instagram carousel pipeline
+# SocialMedia – Instagram carousel + Reel pipeline
 
 ```
 /carousel <topic>  ->  Claude writes post.json + renders 5-7 JPEG slides
@@ -12,6 +12,12 @@
 2. Type `/carousel <topic>` (e.g. `/carousel 5 lessons from scaling a data team`).
 3. Review the slides and caption Claude shows you. Ask for changes or say "approve".
 4. Claude commits and pushes. Watch it go live under **Actions** -> *Publish to Instagram*.
+
+### Reels
+Type `/reel <topic>` instead. Claude writes a 15-40s scene script, renders an animated 9:16 MP4
+(`reels/<topic>_<date>/reel.mp4` + `cover.jpg`), shows it to you, and on approval pushes it; the same Action
+publishes it as a Reel (also shared to your feed). Optional background music: drop a royalty-free MP3 you have
+rights to into `assets/music/` and ask Claude to use it; otherwise the Reel has a silent audio track.
 
 Change the look in `brand.json` (handle, colors, fonts) or `scripts/render.mjs` (layout).
 
@@ -45,11 +51,14 @@ If you want the repo private, host the images elsewhere and set a repo **variabl
 Actions -> *Publish to Instagram* -> **Run workflow** -> tick *Dry run*.
 
 ## Token renewal
-Long-lived tokens expire after ~60 days. Refresh before then by opening
+The system-user token from *API setup with Unified login* never expires - nothing to do. If you ever switch to an
+Instagram-login token (starts with `IG`), it expires after ~60 days. Refresh before then by opening
 `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=<TOKEN>`
 and updating the `IG_ACCESS_TOKEN` secret with the new value.
 
 ## Limits to know
 - 2-10 images per carousel (we use 5-7), JPEG, 4:5 portrait (1080x1350).
+- Reels: MP4 H.264/AAC, 9:16 (1080x1920), 3s-15min (we keep 15-40s). Instagram takes 1-3 min to process before publishing.
+- Each Reel MP4 (~5 MB) is committed to the repo; if the repo grows large over time, prune old `reel.mp4` files after publishing.
 - Caption max 2,200 characters, max 30 hashtags.
 - Max 100 API-published posts per 24 hours.

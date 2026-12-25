@@ -1,8 +1,8 @@
-"""Publish approved carousel posts to Instagram via the Instagram Graph API.
+"""Publish approved carousels and Reels to Instagram via the Instagram Graph API.
 
-Finds every posts/*/post.json with "publish": true and no published.json,
-creates a carousel from its slide_XX.jpg files, publishes it, and writes
-published.json next to it. Standard library only.
+Finds every posts/*/post.json (carousel from slide_XX.jpg) and reels/*/reel.json
+(Reel from reel.mp4 + cover.jpg) with "publish": true and no published.json,
+publishes it, and writes published.json next to it. Standard library only.
 
 Env:
   IG_ACCESS_TOKEN   long-lived Instagram access token (required)
@@ -13,7 +13,7 @@ Env:
   IMAGE_BASE_URL    public base URL that serves the repo files; default is
                     https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA
                     (works only if the repo is public)
-  POST_DIR          publish only this folder (e.g. posts/foo_2026-12-25)
+  POST_DIR          publish only this folder (e.g. posts/foo_2026-12-25 or reels/bar_2026-12-25)
   DRY_RUN=1         print what would happen, call nothing
 """
 import glob
@@ -69,20 +69,36 @@ def wait_ready(container_id, timeout=300):
     raise RuntimeError(f"container {container_id} not ready after {timeout}s")
 
 
-def publish(folder):
-    post = json.load(open(os.path.join(folder, "post.json"), encoding="utf-8"))
-    slides = sorted(glob.glob(os.path.join(folder, "slide_*.jpg")))
-    if not 2 <= len(slides) <= 10:
-        raise RuntimeError(f"{folder}: need 2-10 slide_XX.jpg files, found {len(slides)}")
-    caption = post.get("caption", "").strip()
-    tags = " ".join(post.get("hashtags", []))
+def build_caption(meta, folder):
+    caption = meta.get("caption", "").strip()
+    tags = " ".join(meta.get("hashtags", []))
     if tags:
         caption = f"{caption}\n\n{tags}"
     if len(caption) > 2200:
         raise RuntimeError(f"{folder}: caption is {len(caption)} chars (max 2200)")
+    return caption
 
-    urls = [f"{BASE}/{s.replace(os.sep, '/')}" for s in slides]
-    print(f"\n== {folder}: {len(urls)} slides")
+
+def url_for(path):
+    return f"{BASE}/{path.replace(os.sep, '/')}"
+
+
+def finish(folder, creation_id):
+    media_id = api("POST", f"{USER}/media_publish", creation_id=creation_id)["id"]
+    permalink = api("GET", media_id, fields="permalink").get("permalink", "")
+    print(f"  PUBLISHED {media_id} {permalink}")
+    with open(os.path.join(folder, "published.json"), "w", encoding="utf-8") as f:
+        json.dump({"media_id": media_id, "permalink": permalink,
+                   "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, f, indent=2)
+
+
+def publish_carousel(folder, post):
+    slides = sorted(glob.glob(os.path.join(folder, "slide_*.jpg")))
+    if not 2 <= len(slides) <= 10:
+        raise RuntimeError(f"{folder}: need 2-10 slide_XX.jpg files, found {len(slides)}")
+    caption = build_caption(post, folder)
+    urls = [url_for(s) for s in slides]
+    print(f"\n== {folder}: carousel, {len(urls)} slides")
     if DRY:
         print("\n".join(urls))
         print("caption:\n" + caption)
@@ -100,28 +116,48 @@ def publish(folder):
                    children=",".join(children), caption=caption)["id"]
     print(f"  carousel container {carousel}")
     wait_ready(carousel)
+    finish(folder, carousel)
 
-    media_id = api("POST", f"{USER}/media_publish", creation_id=carousel)["id"]
-    permalink = api("GET", media_id, fields="permalink").get("permalink", "")
-    print(f"  PUBLISHED {media_id} {permalink}")
 
-    with open(os.path.join(folder, "published.json"), "w", encoding="utf-8") as f:
-        json.dump({"media_id": media_id, "permalink": permalink,
-                   "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, f, indent=2)
+def publish_reel(folder, reel):
+    video = os.path.join(folder, "reel.mp4")
+    if not os.path.exists(video):
+        raise RuntimeError(f"{folder}: reel.mp4 not found")
+    caption = build_caption(reel, folder)
+    params = {"media_type": "REELS", "video_url": url_for(video), "caption": caption,
+              "share_to_feed": "true"}
+    cover = os.path.join(folder, "cover.jpg")
+    if os.path.exists(cover):
+        params["cover_url"] = url_for(cover)
+    print(f"\n== {folder}: reel")
+    if DRY:
+        print(json.dumps(params, indent=2))
+        return
+
+    container = api("POST", f"{USER}/media", **params)["id"]
+    print(f"  reel container {container} <- {params['video_url']}")
+    wait_ready(container, timeout=900)  # video processing can take a few minutes
+    finish(folder, container)
 
 
 def main():
     if not DRY and not (TOKEN and USER):
         sys.exit("IG_ACCESS_TOKEN and IG_USER_ID must be set (GitHub repo secrets).")
     only = os.environ.get("POST_DIR", "").strip().rstrip("/")
-    folders = [only] if only else sorted(os.path.dirname(p) for p in glob.glob("posts/*/post.json"))
+    if only:
+        folders = [only]
+    else:
+        folders = sorted(os.path.dirname(p) for p in
+                         glob.glob("posts/*/post.json") + glob.glob("reels/*/reel.json"))
     failed = 0
     for folder in folders:
         try:
-            post = json.load(open(os.path.join(folder, "post.json"), encoding="utf-8"))
-            if not post.get("publish") or os.path.exists(os.path.join(folder, "published.json")):
+            is_reel = os.path.exists(os.path.join(folder, "reel.json"))
+            meta = json.load(open(os.path.join(folder, "reel.json" if is_reel else "post.json"),
+                                  encoding="utf-8"))
+            if not meta.get("publish") or os.path.exists(os.path.join(folder, "published.json")):
                 continue
-            publish(folder)
+            (publish_reel if is_reel else publish_carousel)(folder, meta)
         except Exception as e:  # keep going with other posts
             failed += 1
             print(f"ERROR {folder}: {e}", file=sys.stderr)

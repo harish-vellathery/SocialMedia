@@ -1,0 +1,16 @@
+{
+  "topic": "Writing better prompts",
+  "date": "2026-12-25",
+  "publish": false,
+  "caption": "Most prompts fail for one reason: they're vague.\n\n3 habits that make AI output dramatically better.\n\nWhich one will you try first?",
+  "hashtags": ["#AI", "#PromptEngineering", "#Productivity", "#GenAI", "#TechTips"],
+  "music": null,
+  "scenes": [
+    { "type": "hook", "kicker": "AI productivity", "heading": "Your prompts are **too vague**", "body": "3 fixes in 20 seconds" },
+    { "type": "point", "heading": "Give the **context**", "body": "Who it's for, why it matters, what good looks like." },
+    { "type": "point", "heading": "Show an **example**", "bullets": ["One sample output", "Beats a paragraph"] },
+    { "type": "stat", "stat": "3x", "heading": "Fewer **rewrites**", "body": "Illustrative - from my own workflow" },
+    { "type": "point", "heading": "Ask for a **critique**", "body": "Have it review its draft against your criteria." },
+    { "type": "cta", "heading": "Try one **today**", "body": "Save this for your next prompt." }
+  ]
+}
