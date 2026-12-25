@@ -1,0 +1,16 @@
+{
+  "topic": "The story of Lamborghini and its origin",
+  "date": "2026-12-25",
+  "publish": true,
+  "caption": "Lamborghini started with tractors, not supercars.\n\nFerruccio Lamborghini came home from WWII as a mechanic, built tractors from surplus military parts, and turned that into a thriving business. Success bought him a garage full of sports cars, including Ferraris.\n\nThe story goes that he complained to Enzo Ferrari about a weak clutch and was brushed off. Whatever was said, Ferruccio decided to build a better grand tourer himself. In 1963 he founded Automobili Lamborghini in Sant'Agata Bolognese.\n\nThen came the 350 GT, the mid-engined Miura that defined the word \"supercar\", and a raging bull badge inspired by his star sign, Taurus.\n\nThe lesson I take from it: frustration with the status quo is one of the best product briefs there is. 🐂\n\nWhich Lamborghini is your all-time favorite? Tell me in the comments, and save this for your next car-history debate.",
+  "hashtags": ["#Lamborghini", "#FerruccioLamborghini", "#CarHistory", "#Supercars", "#LamborghiniMiura", "#ItalianCars", "#Countach", "#AutomotiveHistory", "#CarCulture", "#Entrepreneurship", "#FounderStory", "#Motorsport"],
+  "slides": [
+    { "type": "cover", "kicker": "Origin story", "heading": "From **tractors** to **raging bulls**", "body": "How Lamborghini was born out of a grudge" },
+    { "type": "content", "heading": "A mechanic named **Ferruccio**", "body": "Born in 1916 to farmers near Ferrara, Ferruccio Lamborghini served as a mechanic in WWII and came home obsessed with engines." },
+    { "type": "content", "heading": "Built a **tractor empire** first", "body": "In 1948 he started building tractors from surplus military hardware. Lamborghini Trattori made him rich enough to collect sports cars." },
+    { "type": "content", "heading": "The clutch that started it", "body": "Legend says his Ferrari's clutch kept failing. When he raised it with **Enzo Ferrari**, he was brushed off.", "bullets": ["Same clutch as his tractors", "He decided to build better", "The rivalry was born"] },
+    { "type": "content", "heading": "1963: **Automobili Lamborghini**", "body": "He opened a factory in Sant'Agata Bolognese. The first production car, the **350 GT**, arrived in 1964 as a refined grand tourer." },
+    { "type": "content", "heading": "The Miura and the **bull**", "body": "The 1966 Miura put the engine behind the driver and set the template for the modern **supercar**.", "bullets": ["Badge: Ferruccio's sign, Taurus", "Models named after fighting bulls", "Countach, Diablo, Aventador followed"] },
+    { "type": "cta", "heading": "Great brands start with **frustration**", "body": "Save this, share it with a car fan, and tell me your favorite Lamborghini." }
+  ]
+}
