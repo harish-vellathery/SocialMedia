@@ -27,7 +27,7 @@ Change the look in `brand.json` (handle, colors, fonts) or `scripts/render.mjs` 
 4. Click **Generate token**. Copy the token (it's long-lived, ~60 days). The page also shows your **Instagram user ID** (or get it from `https://graph.instagram.com/me?fields=user_id,username&access_token=<TOKEN>`).
 5. While the app is in Development mode it can publish to accounts that have a role on the app (yours does) – no App Review needed for your own account.
 
-> Using the older Facebook-Page flow instead? Set a repo **variable** `IG_GRAPH_HOST` = `graph.facebook.com` and use the Page-linked IG user ID and a Page/User token with `instagram_content_publish`.
+> The publish script picks the API host from the token: tokens starting with `EAA` (Unified login / system-user / Facebook login) use `graph.facebook.com`, others use `graph.instagram.com`. Override with a repo **variable** `IG_GRAPH_HOST` only if needed. Unified-login system-user tokens never expire.
 
 ### 3. GitHub repo secrets
 Repo -> Settings -> Secrets and variables -> Actions -> **New repository secret**:

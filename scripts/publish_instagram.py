@@ -7,8 +7,8 @@ published.json next to it. Standard library only.
 Env:
   IG_ACCESS_TOKEN   long-lived Instagram access token (required)
   IG_USER_ID        Instagram professional account user id (required)
-  IG_GRAPH_HOST     default graph.instagram.com (use graph.facebook.com for
-                    the "Instagram API with Facebook Login" setup)
+  IG_GRAPH_HOST     optional override; by default graph.facebook.com for tokens
+                    starting with "EAA", otherwise graph.instagram.com
   IG_API_VERSION    default v23.0
   IMAGE_BASE_URL    public base URL that serves the repo files; default is
                     https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA
@@ -26,9 +26,13 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-HOST = os.environ.get("IG_GRAPH_HOST", "graph.instagram.com")
+TOKEN = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+# Facebook-issued tokens (Unified / Facebook login, system-user) start with "EAA";
+# Instagram-login tokens start with "IG". Pick the matching API host automatically.
+HOST = os.environ.get("IG_GRAPH_HOST", "").strip() or (
+    "graph.facebook.com" if TOKEN.startswith("EAA") else "graph.instagram.com"
+)
 VER = os.environ.get("IG_API_VERSION", "v23.0")
-TOKEN = os.environ.get("IG_ACCESS_TOKEN", "")
 USER = os.environ.get("IG_USER_ID", "")
 DRY = os.environ.get("DRY_RUN") == "1"
 BASE = os.environ.get("IMAGE_BASE_URL") or "https://raw.githubusercontent.com/{}/{}".format(
