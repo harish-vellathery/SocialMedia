@@ -124,18 +124,32 @@ def publish_reel(folder, reel):
     if not os.path.exists(video):
         raise RuntimeError(f"{folder}: reel.mp4 not found")
     caption = build_caption(reel, folder)
-    params = {"media_type": "REELS", "video_url": url_for(video), "caption": caption,
+    # Upload the MP4 bytes directly to Instagram ("resumable upload") instead of passing a
+    # video_url, so it doesn't depend on how a web host labels the file.
+    params = {"media_type": "REELS", "upload_type": "resumable", "caption": caption,
               "share_to_feed": "true"}
     cover = os.path.join(folder, "cover.jpg")
     if os.path.exists(cover):
         params["cover_url"] = url_for(cover)
-    print(f"\n== {folder}: reel")
+    size = os.path.getsize(video)
+    print(f"\n== {folder}: reel ({size / 1e6:.1f} MB)")
     if DRY:
         print(json.dumps(params, indent=2))
         return
 
-    container = api("POST", f"{USER}/media", **params)["id"]
-    print(f"  reel container {container} <- {params['video_url']}")
+    created = api("POST", f"{USER}/media", **params)
+    container = created["id"]
+    upload_uri = created.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{VER}/{container}"
+    print(f"  reel container {container}; uploading video")
+    with open(video, "rb") as f:
+        req = urllib.request.Request(upload_uri, data=f.read(), method="POST", headers={
+            "Authorization": f"OAuth {TOKEN}", "offset": "0", "file_size": str(size),
+            "Content-Type": "application/octet-stream"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            print(f"  upload: {r.read().decode(errors='replace')}")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"video upload -> HTTP {e.code}: {e.read().decode(errors='replace')}") from None
     wait_ready(container, timeout=900)  # video processing can take a few minutes
     finish(folder, container)
 
