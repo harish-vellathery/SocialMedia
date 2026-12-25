@@ -110,7 +110,9 @@ function pageHtml(s, i, startT) {
     const ease=p=>1-Math.pow(1-p,3), back=p=>{const c=1.6;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
     const cl=v=>Math.max(0,Math.min(1,v));
     const countEl=document.querySelector('[data-count]');
-    const m=countEl&&countEl.dataset.count.match(/^([^0-9]*)([0-9][0-9.,]*)(.*)$/);
+    const m0=countEl&&countEl.dataset.count.match(/^([^0-9]*)([0-9][0-9.,]*)(.*)$/);
+    // don't count up years (e.g. 1963) - they just pop in
+    const m=m0&&!/^(1[0-9]|20)[0-9]{2}$/.test(m0[2])?m0:null;
     window.seek=(t)=>{
       for(const {e,a,t:t0,d} of els){
         const p=cl((t-t0)/d), q=ease(p);
@@ -120,7 +122,7 @@ function pageHtml(s, i, startT) {
           : 'scale('+(0.6+0.4*back(p))+') translateY('+(30*(1-q))+'px)';
       }
       if(m){ const n=parseFloat(m[2].replace(/,/g,'')), dec=(m[2].split('.')[1]||'').length;
-        const v=n*ease(cl((t-0.1)/1.2)); countEl.textContent=m[1]+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[3]; }
+        const v=n*ease(cl((t-0.1)/1.2)); countEl.textContent=m[1]+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec,useGrouping:m[2].includes(',')})+m[3]; }
       const g=START+t;
       document.querySelector('.g1').style.transform='translate('+(100+260*Math.sin(g*0.35))+'px,'+(1100+200*Math.cos(g*0.27))+'px)';
       document.querySelector('.g2').style.transform='translate('+(500+220*Math.cos(g*0.3))+'px,'+(150+240*Math.sin(g*0.4))+'px)';

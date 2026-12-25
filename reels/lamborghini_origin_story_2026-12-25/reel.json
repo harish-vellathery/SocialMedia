@@ -1,0 +1,18 @@
+{
+  "topic": "The story of Lamborghini and its origin",
+  "date": "2026-12-25",
+  "publish": true,
+  "caption": "Lamborghini started with tractors, not supercars. 🚜➡️🐂\n\nA farmer's son and WWII mechanic built a tractor empire, bought Ferraris, got brushed off by Enzo over a clutch, and decided to build a better car himself.\n\nThe lesson: frustration with the status quo is one of the best product briefs there is.\n\nWhich Lamborghini is your all-time favourite?",
+  "hashtags": ["#Lamborghini", "#FerruccioLamborghini", "#CarHistory", "#Supercars", "#LamborghiniMiura", "#ItalianCars", "#AutomotiveHistory", "#FounderStory", "#Reels", "#ShowTheFactsUp"],
+  "music": null,
+  "scenes": [
+    { "type": "hook", "kicker": "Origin story", "heading": "Lamborghini started with **tractors**", "body": "The grudge behind the raging bull" },
+    { "type": "point", "heading": "A farmer's son, **1916**", "body": "Ferruccio Lamborghini became a WWII mechanic obsessed with engines." },
+    { "type": "point", "heading": "A **tractor empire**", "body": "From 1948 he built tractors from surplus military parts, and got rich." },
+    { "type": "point", "heading": "The **clutch** grudge", "body": "Legend says Enzo Ferrari brushed off his complaint. So he built his own." },
+    { "type": "stat", "stat": "1963", "heading": "Automobili **Lamborghini**", "body": "Founded in Sant'Agata Bolognese, Italy" },
+    { "type": "point", "heading": "The **Miura** changed everything", "body": "1966: engine behind the driver. The modern supercar was born." },
+    { "type": "point", "heading": "Why a **bull**?", "bullets": ["His star sign: Taurus", "Cars named after fighting bulls"] },
+    { "type": "cta", "heading": "Great brands start with **frustration**", "body": "Follow for more stories behind the brands." }
+  ]
+}
