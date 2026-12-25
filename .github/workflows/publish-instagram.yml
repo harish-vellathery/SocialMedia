@@ -1,0 +1,53 @@
+name: Publish to Instagram
+
+on:
+  push:
+    branches: [main]
+    paths: ["posts/**/post.json", "posts/**/*.jpg"]
+  workflow_dispatch:
+    inputs:
+      post_dir:
+        description: "Only this folder (e.g. posts/my_topic_2026-12-25). Empty = all pending."
+        required: false
+      dry_run:
+        description: "Dry run (print, don't post)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Publish pending posts
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST || 'graph.instagram.com' }}
+          IMAGE_BASE_URL: ${{ vars.IMAGE_BASE_URL }}
+          POST_DIR: ${{ inputs.post_dir }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python scripts/publish_instagram.py
+
+      - name: Commit published.json
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts/*/published.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "chore: record published Instagram posts [skip ci]"
+          git pull --rebase
+          git push

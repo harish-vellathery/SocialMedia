@@ -1,0 +1,15 @@
+{
+  "topic": "Writing better prompts",
+  "date": "2026-12-25",
+  "publish": false,
+  "caption": "Most prompts fail for one reason: they're vague.\n\nHere are 5 habits that make AI output dramatically better - from context to examples to asking for a critique.\n\nWhich one will you try first? Tell me in the comments.",
+  "hashtags": ["#AI", "#PromptEngineering", "#Productivity", "#GenAI", "#FutureOfWork", "#ClaudeAI", "#TechTips", "#Learning"],
+  "slides": [
+    { "type": "cover", "kicker": "AI productivity", "heading": "5 habits for **better prompts**", "body": "Small changes, dramatically better output." },
+    { "type": "content", "heading": "Give the **context**", "body": "Say who it's for, why it matters, and what good looks like.", "bullets": ["Audience", "Goal", "Constraints"] },
+    { "type": "content", "heading": "Show an **example**", "body": "One sample of the output you want beats a paragraph of description." },
+    { "type": "quote", "heading": "Clear thinking makes **clear prompts**.", "body": "Every good prompt writer" },
+    { "type": "content", "heading": "Ask for a **critique**", "body": "Have the model review its own draft against your criteria, then revise." },
+    { "type": "cta", "heading": "Try one **today**", "body": "Save this for your next prompt." }
+  ]
+}

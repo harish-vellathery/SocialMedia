@@ -1,0 +1,16 @@
+{
+  "handle": "@harish.vellathery",
+  "name": "Harish Vellathery",
+  "colors": {
+    "background": "#0F1115",
+    "surface": "#181B22",
+    "text": "#F4F5F7",
+    "muted": "#9AA3B2",
+    "accent": "#4F8CFF",
+    "accent2": "#7CE0C3"
+  },
+  "fonts": {
+    "heading": "Space Grotesk",
+    "body": "Inter"
+  }
+}
